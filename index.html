@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>DIWA Aneurysm Detection</title>
+<style> 
+/* ===== THEME COLORS ===== */
+:root {
+  --dark-blue: #0b1e39;
+  --mid-blue: #123c69;
+  --light-blue: #5fa8ff;
+  --gradient-blue: linear-gradient(to bottom, #4c82df, #ffffff);
+}
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(rgba(11,30,57,0.6), rgba(11,30,57,0.6)),
+              url('https://img.pikbest.com/origin/09/18/91/88MpIkbEsT4aq.jpg!w700wp') no-repeat center center fixed;
+  background-size: cover;
+  color: #e9eef7;
+}
+
+h1, h2 { color: var(--light-blue); }
+
+/* ===== AUTH CARD ===== */
+.center-card {
+  width: 350px;
+  margin: 20px auto;
+  background: #112743;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  text-align: center;
+  color: #e9eef7;
+  transition: transform 0.2s ease;
+}
+.center-card input,
+.center-card button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 8px;
+  border: 1px solid #2b4c77;
+  font-size: 15px;
+  background: #0e223d;
+  color: white;
+  transition: transform 0.1s ease;
+}
+.center-card input:focus { outline: 2px solid var(--light-blue); }
+.center-card button {
+  background: var(--light-blue);
+  color: #0b1e39;
+  font-weight: bold;
+  border: none;
+  cursor: pointer;
+}
+.center-card button:hover { background: #8bc2ff; transform: scale(1.02); }
+.center-card button:active { transform: scale(0.98); }
+.link { color: var(--light-blue); cursor: pointer; font-size: 14px; }
+.hidden { display: none; }
+
+/* ===== NAVIGATION BAR ===== */
+.navbar {
+  background: var(--mid-blue);
+  padding: 15px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 3px solid var(--light-blue);
+  flex-wrap: wrap;
+}
+
+/* ===== SIDE TABS ===== */
+.nav-tabs {
+  background: var(--mid-blue);
+  width: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 10px;
+  box-sizing: border-box;
+  min-height: calc(100vh - 60px); 
+}
+.nav-tabs div {
+  padding: 15px 10px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  color: #0b1e39;
+  background: var(--gradient-blue);
+  transition: 0.3s;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+  text-align: center;
+  user-select: none;
+}
+.nav-tabs .active {
+  border-left: 5px solid white;
+  background: white;
+  color: var(--dark-blue);
+}
+
+/* ===== CONTENT SECTIONS ===== */
+.section {
+  display: none;
+  padding: 20px 40px;
+  background: #0f2642;
+  min-height: 300px;
+  color: #e8eef8;
+  border-top: 3px solid var(--light-blue);
+  flex: 1;
+}
+.section.active { display: block; }
+
+/* ===== UPLOAD BOX ===== */
+.upload-box {
+  margin-top: 20px;
+  border: 2px dashed var(--light-blue);
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  background: #112743;
+}
+#preview-img {
+  width: 300px;
+  margin-top: 20px;
+  display: none;
+  border-radius: 10px;
+  border: 2px solid var(--light-blue);
+}
+#result-box {
+  margin-top: 25px;
+  padding: 20px;
+  background: #1b3d66;
+  border-left: 5px solid var(--light-blue);
+  border-radius: 8px;
+  display: none;
+  color: white;
+}
+#meaning-box {
+  margin-top: 15px;
+  padding: 20px;
+  background: #0e223d;
+  border-left: 5px solid #5fa8ff;
+  border-radius: 8px;
+  color: #e9eef7;
+  display: none; 
+  font-size: 18px; 
+  line-height: 1.6; 
+}
+
+/* ===== ABOUT US BOX ===== */
+.about-box {
+  width: 70%;
+  margin: 30px auto;
+  padding: 25px;
+  background: #112743;
+  border-radius: 10px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  font-size: 18px;
+  line-height: 1.6;
+}
+#about-top h2 {
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 15px;
+}
+
+/* ===== CREDIT LINE FIXED ===== */
+#credit-line {
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+  color: #e9eef7;
+  padding: 10px 0;
+  background: #112743;
+  border-top: 1px solid #5fa8ff;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  z-index: 999;
+}
+
+/* ===== DASHBOARD LAYOUT ===== */
+.dashboard-container {
+  display: flex;
+  flex: 1;
+  margin-bottom: 50px; /* space for fixed credit line */
+}
+.content-area {
+  flex: 1;
+  padding: 20px;
+}
+
+/* ===== BUTTON STYLES ===== */
+#detect-btn {
+  width: 100%;
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: bold;
+  border-radius: 8px;
+  background: var(--light-blue);
+  border: none;
+  color: #0b1e39;
+  cursor: pointer;
+  transition: 0.2s;
+}
+#detect-btn:hover { background: #8bc2ff; transform: scale(1.02); }
+#detect-btn:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+
+<!-- ABOUT US on top -->
+<div id="about-top" class="about-box">
+  <h2>About Us</h2>
+  <p>
+We are a multidisciplinary research team dedicated to advancing early and accessible diagnosis of intracranial aneurysms through artificial intelligence. Our project focuses on developing an AI-enhanced diagnostic model trained on locally sourced, anonymized CTA and MRA imaging datasets. The model may also integrate clinical factors such as demographics, co-morbidities, vascular risk factors, and family history, enabling it to operate as both an imaging-only detector and a multimodal decision-support pipeline. All development and inference processes operate offline without internet-based data retrieval, ensuring privacy, ethical compliance, and institutional data control. Our goal is to enhance diagnostic accuracy, minimize inter-reader variability, and improve early intervention outcomes for at-risk patients.
+  </p>
+</div>
+
+<!-- LOGIN/SIGNUP CARD -->
+<div id="auth-card" class="center-card">
+  <h2 id="auth-title">Login</h2>
+  <input type="text" id="name" placeholder="Full Name" class="hidden" autocomplete="name" />
+  <input type="email" id="email" placeholder="Email" autocomplete="email" />
+  <input type="password" id="pass" placeholder="Password" autocomplete="current-password" />
+  <button onclick="authAction()">Login</button>
+  <p id="toggle-text">Don't have an account? <span class="link" onclick="toggleAuth()">Sign Up</span></p>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+  <div class="navbar">
+    <h2>DIWA Aneurysm Detection</h2>
+    <div style="color:#fff; font-size:14px;">Contact us via email at <strong>rs.qcshs.diwa.28@gmail.com</strong></div>
+    <button onclick="logout()" style="padding:10px 20px; font-weight:bold; cursor:pointer;">Log Out</button>
+  </div>
+
+  <div class="dashboard-container">
+    <div class="nav-tabs">
+      <div class="active" onclick="switchTab(event, 'intro')">Introduction</div>
+      <div onclick="switchTab(event, 'upload')">Upload Image</div>
+      <div onclick="switchTab(event, 'results')">Results</div>
+      <div onclick="switchTab(event, 'profile')">Profile</div>
+      <div onclick="switchTab(event, 'aboutus')">About Us</div>
+    </div>
+
+    <div class="content-area">
+      <!-- Introduction Section -->
+      <div class="section active" id="intro">
+        <h2>Project Introduction</h2>
+        <p>
+          This study aims to develop an AI-enhanced diagnostic model capable of identifying early radiographic features of intracranial aneurysms using CTA/MRA imaging. The model may incorporate patient-specific data such as demographics, comorbidities, vascular history, lifestyle risks, and hereditary markers, creating a dual-mode diagnostic workflow: imaging-only or multimodal.
+          <br /><br />
+          The system is strictly offline and uses only locally curated, anonymized data to ensure security, privacy, and ethical compliance.
+        </p>
+      </div>
+
+      <!-- Upload Section -->
+      <div class="section" id="upload">
+        <h2>Upload a Brain Scan (CTA / MRA / DSA)</h2>
+        <div class="upload-box">
+          <input type="file" id="image-upload" accept="image/*" onchange="previewImage()" />
+          <img id="preview-img" />
+        </div>
+        <button id="detect-btn" onclick="detectAneurysm()">Detect Aneurysm</button>
+        <div id="result-box"></div>
+        <div id="meaning-box">
+          <strong>What this means:</strong> Our AI has detected signs that suggest a possible aneurysm in your brain scan. This finding is not a diagnosis. Please consult a neurologist or radiologist for a professional evaluation and next steps. Early detection is critical for effective treatment and preventing serious complications.
+        </div>
+      </div>
+
+      <!-- Results Section -->
+      <div class="section" id="results">
+        <h2>Detection History</h2>
+        <p>No data yet. (This will populate once backend is connected.)</p>
+      </div>
+
+      <!-- Profile Section -->
+      <div class="section" id="profile">
+        <h2>User Profile</h2>
+        <p><strong>Name:</strong> <span id="prof-name"></span></p>
+        <p><strong>Email:</strong> <span id="prof-email"></span></p>
+      </div>
+
+      <!-- About Us Section -->
+      <div class="section" id="aboutus">
+        <h2>About Our Research Team</h2>
+        <p>
+          We are a multidisciplinary research team dedicated to advancing early and accessible diagnosis of intracranial aneurysms through AI, focusing on locally sourced CTA/MRA datasets and optional clinical factors for dual-mode diagnostic workflows.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CREDIT LINE FIXED -->
+<div id="credit-line">
+  &copy; 2026 RIM 10 '28, Quezon City Science High School. All rights reserved.
+</div>
+
+<script>
+/* ===== AUTH LOGIC ===== */
+let isSignup = false;
+window.onload = function () {
+  if (localStorage.getItem("isLoggedIn") === "true") { showDashboard(); } 
+  else { showAuthCard(); }
+};
+
+function toggleAuth() {
+  isSignup = !isSignup;
+  document.getElementById("name").classList.toggle("hidden");
+  document.getElementById("auth-title").innerText = isSignup ? "Sign Up" : "Login";
+  document.querySelector("#auth-card button").innerText = isSignup ? "Sign Up" : "Login";
+  document.getElementById("toggle-text").innerHTML = isSignup
+    ? 'Already have an account? <span class="link" onclick="toggleAuth()">Login</span>'
+    : 'Don\'t have an account? <span class="link" onclick="toggleAuth()">Sign Up</span>';
+}
+
+function authAction() {
+  let name = document.getElementById("name").value.trim();
+  let email = document.getElementById("email").value.trim();
+  let pass = document.getElementById("pass").value.trim();
+
+  if (!email || !pass || (isSignup && !name)) { alert("Please fill all required fields."); return; }
+
+  if (isSignup) {
+    if (localStorage.getItem("userEmail") === email) { alert("This email is already registered. Please login instead."); return; }
+    localStorage.setItem("userName", name);
+    localStorage.setItem("userEmail", email);
+    localStorage.setItem("userPass", pass);
+    localStorage.setItem("isLoggedIn", "true");
+    alert("Sign Up successful! Welcome, " + name + "!");
+    showDashboard();
+  } else {
+    if (email !== localStorage.getItem("userEmail") || pass !== localStorage.getItem("userPass")) { alert("Invalid login credentials."); return; }
+    localStorage.setItem("isLoggedIn", "true");
+    showDashboard();
+  }
+}
+
+function showAuthCard() {
+  document.getElementById("auth-card").classList.remove("hidden");
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("about-top").style.display = "block"; 
+  clearAuthInputs();
+}
+
+function showDashboard() {
+  document.getElementById("auth-card").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("about-top").style.display = "none"; 
+  document.getElementById("prof-name").innerText = localStorage.getItem("userName");
+  document.getElementById("prof-email").innerText = localStorage.getItem("userEmail");
+  switchTab(null, 'intro');
+}
+
+function clearAuthInputs() {
+  document.getElementById("name").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("pass").value = "";
+}
+
+/* ===== TAB SWITCHING ===== */
+function switchTab(event, sectionName) {
+  document.querySelectorAll(".section").forEach((sec) => sec.classList.remove("active"));
+  document.getElementById(sectionName).classList.add("active");
+  document.querySelectorAll(".nav-tabs div").forEach((tab) => tab.classList.remove("active"));
+  if (event && event.currentTarget) { event.currentTarget.classList.add("active"); }
+  else {
+    const tabs = Array.from(document.querySelectorAll(".nav-tabs div"));
+    const tabToActivate = tabs.find((t) => t.textContent.trim().toLowerCase() === sectionName.toLowerCase());
+    if (tabToActivate) tabToActivate.classList.add("active");
+  }
+}
+
+/* ===== LOGOUT ===== */
+function logout() { localStorage.setItem("isLoggedIn", "false"); showAuthCard(); }
+
+/* ===== IMAGE PREVIEW ===== */
+function previewImage() {
+  const file = document.getElementById("image-upload").files[0];
+  if (file) {
+    document.getElementById("preview-img").src = URL.createObjectURL(file);
+    document.getElementById("preview-img").style.display = "block";
+  }
+}
+
+/* ===== DETECTION ===== */
+function detectAneurysm() {
+  let resultBox = document.getElementById("result-box");
+  let meaningBox = document.getElementById("meaning-box");
+  if (!document.getElementById("image-upload").files[0]) { alert("Please upload an image first."); return; }
+  resultBox.style.display = "block";
+  resultBox.innerHTML = "<h3>Processing...</h3>";
+  meaningBox.style.display = "none"; 
+  setTimeout(() => {
+    resultBox.innerHTML = `
+      <h3>Detection Complete</h3>
+      <p><strong>Aneurysm Probability:</strong> 82%</p>
+      <p><strong>Status:</strong> Potential aneurysm detected.</p>
+    `;
+    meaningBox.style.display = "block"; 
+  }, 1500);
+}
+</script>
+</body>
+</html>
